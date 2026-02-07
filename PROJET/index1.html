@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEBak SCHool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FCA40D',                                       
+                        secondary: '#1017E8',
+                        accent: '#54C8E8',
+                        success: '#5CB85C',
+                        info: '#5BCDE',
+                        warning: '#F0AD4E',
+                        danger: '#D9544F',
+                    },
+                    animation: {
+                        'float': 'float 7s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+
+        // Détection du mode sombre
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion de la navigation
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('nav a');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    
+                    sections.forEach(section => {
+                        section.classList.add('hidden');
+                    });
+                    
+                    document.getElementById(targetId).classList.remove('hidden');
+                    
+                    // Fermer le menu mobile si ouvert
+                    document.getElementById('mobileMenu').classList.add('hidden');
+                    
+                    // Mise à jour de la classe active
+                    navLinks.forEach(link => {
+                        link.classList.remove('bg-accent', 'text-white');
+                        link.classList.add('hover:bg-accent', 'hover:text-white');
+                    });
+                    this.classList.add('bg-accent', 'text-white');
+                    this.classList.remove('hover:bg-accent', 'hover:text-white');
+                });
+            });
+            
+            // Gestionnaire du menu mobile
+            document.getElementById('mobileMenuButton').addEventListener('click', function() {
+                document.getElementById('mobileMenu').classList.toggle('hidden');
+            });
+
+            // Gestionnaire du formulaire de contact
+            document.getElementById('contactForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const message = document.getElementById('message').value;
+                
+                const formStatus = document.getElementById('formStatus');
+                formStatus.textContent = `Merci ${name} ! Votre message a été envoyé.`;
+                formStatus.classList.remove('hidden', 'text-danger');
+                formStatus.classList.add('text-success');
+                
+                // Réinitialiser le formulaire
+                this.reset();
+                
+                // Masquer le message après quelques secondes
+                setTimeout(() => {
+                    formStatus.classList.add('hidden');
+                }, 5000);
+            });
+
+            // Générer la galerie d'images
+            generateGallery();
+
+            // Générer le calendrier
+            generateCalendar();
+            
+            // Ajouter les événements de clic sur les cartes de l'équipe
+            setupTeamCardClicks();
+        });
+
+        // Fonction pour configurer les clics sur les cartes de l'équipe
+        function setupTeamCardClicks() {
+            const teamCards = document.querySelectorAll('#equipe .bg-gray-50, #equipe .bg-gray-700');
+            
+            teamCards.forEach((card, index) => {
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', function() {
+                    openTeamMemberWindow(index);
+                });
+                
+                // Ajouter un effet au survol
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.15)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '';
+                });
+            });
+        }
+
+        // Fonction pour ouvrir une nouvelle fenêtre avec les détails du membre
+        function openTeamMemberWindow(memberIndex) {
+            const teamMembers = [
+                {
+                    name: "Marie Dupont",
+                    position: "Directrice",
+                    description: "Avec plus de 15 ans d'expérience en éducation, Marie veille au bon fonctionnement de l'école et à l'application du projet pédagogique.",
+                    details: "Diplômée en Sciences de l'Éducation, Marie a débuté sa carrière comme enseignante avant de prendre la direction de l'école il y a 8 ans. Elle est spécialisée dans la pédagogie par le jeu et l'apprentissage bienveillant.",
+                    email: "marie.dupont@petitsexplorateurs.fr",
+                    phone: "01 23 45 67 90",
+                    color: "#54C8E8" // accent
+                },
+                {
+                    name: "Sophie Martin",
+                    position: "Enseignante Petite Section",
+                    description: "Spécialiste de la petite enfance, Sophie accompagne les plus jeunes dans leurs premiers pas à l'école avec douceur et patience.",
+                    details: "Formée à la pédagogie Montessori, Sophie possède 10 ans d'expérience avec les tout-petits. Elle organise des ateliers sensoriels et favorise l'autonomie dès le plus jeune âge.",
+                    email: "sophie.martin@petitsexplorateurs.fr",
+                    phone: "01 23 45 67 91",
+                    color: "#1017E8" // secondary
+                },
+                {
+                    name: "Thomas Bernard",
+                    position: "Enseignant Moyenne Section",
+                    description: "Passionné par les pédagogies alternatives, Thomas intègre des approches innovantes pour stimuler la curiosité des enfants.",
+                    details: "Thomas utilise des méthodes basées sur la pédagogie Freinet et les apprentissages par projets. Il développe avec ses élèves des projets interdisciplinaires qui mêlent sciences, arts et découverte du monde.",
+                    email: "thomas.bernard@petitsexplorateurs.fr",
+                    phone: "01 23 45 67 92",
+                    color: "#FA9805" // primary
+                },
+                {
+                    name: "Camille Petit",
+                    position: "Enseignante Grande Section",
+                    description: "Spécialisée dans la préparation à l'entrée au CP, Camille accompagne les enfants dans l'acquisition des prérequis à la lecture et à l'écriture.",
+                    details: "Avec une double compétence en orthophonie et enseignement, Camille met en place des activités spécifiques pour développer le langage, la phonologie et la motricité fine en prévision de l'entrée à l'école élémentaire.",
+                    email: "camille.petit@petitsexplorateurs.fr",
+                    phone: "01 23 45 67 93",
+                    color: "#5BC0DE" // info
+                },
+                {
+                    name: "Laura Blanc",
+                    position: "ATSEM",
+                    description: "Laura assiste les enseignants et veille au bien-être des enfants au quotidien. Elle participe activement aux activités et aux soins des plus petits.",
+                    details: "Laura est diplômée du CAP Petite Enfance et travaille avec nous depuis 6 ans. Elle connaît chaque enfant personnellement et assure un suivi attentif de leur adaptation et de leur bien-être.",
+                    email: "laura.blanc@petitsexplorateurs.fr",
+                    phone: "01 23 45 67 94",
+                    color: "#5CB85C" // success
+                },
+                {
+                    name: "Nicolas Roux",
+                    position: "Intervenant Musique",
+                    description: "Musicien professionnel, Nicolas anime des ateliers d'éveil musical chaque semaine pour toutes les sections.",
+                    details: "Nicolas est professeur de musique diplômé du conservatoire. Il propose aux enfants une découverte des sons, des rythmes et des instruments à travers des activités ludiques et participatives.",
+                    email: "nicolas.roux@petitsexplorateurs.fr",
+                    phone: "01 23 45 67 95",
+                    color: "#F0AD4E" // warning
+                }
+            ];
+
+            const member = teamMembers[memberIndex];
+            
+            // Créer le contenu de la nouvelle fenêtre
+            const windowContent = `
+                <!DOCTYPE html>
+                <html lang="fr">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>${member.name} - Les Petits Explorateurs</title>
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+                    <style>
+                        body {
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+                            margin: 0;
+                            padding: 20px;
+                            background-color: #f9fafb;
+                            color: #374151;
+                        }
+                        .container {
+                            max-width: 800px;
+                            margin: 0 auto;
+                            background: white;
+                            border-radius: 12px;
+                            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+                            overflow: hidden;
+                        }
+                        .header {
+                            background-color: ${member.color};
+                            color: white;
+                            padding: 30px;
+                            text-align: center;
+                        }
+                        .avatar {
+                            font-size: 80px;
+                            margin-bottom: 15px;
+                        }
+                        .content {
+                            padding: 30px;
+                        }
+                        .contact-info {
+                            background-color: #f3f4f6;
+                            padding: 20px;
+                            border-radius: 8px;
+                            margin-top: 20px;
+                        }
+                        .contact-item {
+                            display: flex;
+                            align-items: center;
+                            margin-bottom: 10px;
+                        }
+                        .contact-item i {
+                            width: 24px;
+                            margin-right: 10px;
+                            color: ${member.color};
+                        }
+                        .btn-close {
+                            display: inline-block;
+                            margin-top: 20px;
+                            padding: 10px 20px;
+                            background-color: ${member.color};
+                            color: white;
+                            border: none;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            font-weight: 600;
+                        }
+                        .btn-close:hover {
+                            opacity: 0.9;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <div class="header">
+                            <div class="avatar">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <h1 style="font-size: 28px; margin: 0 0 5px 0;">${member.name}</h1>
+                            <h2 style="font-size: 20px; margin: 0; opacity: 0.9;">${member.position}</h2>
+                        </div>
+                        
+                        <div class="content">
+                            <h3 style="color: ${member.color}; margin-top: 0;">À propos</h3>
+                            <p style="line-height: 1.6; font-size: 16px;">${member.details}</p>
+                            
+                            <div class="contact-info">
+                                <h4 style="color: ${member.color}; margin-top: 0;">Coordonnées</h4>
+                                <div class="contact-item">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>${member.email}</span>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="fas fa-phone"></i>
+                                    <span>${member.phone}</span>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>Disponible sur rendez-vous</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn-close" onclick="window.close()">
+                                <i class="fas fa-times"></i> Fermer cette fenêtre
+                            </button>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // Ouvrir une nouvelle fenêtre
+            const newWindow = window.open('', '_blank', 'width=900,height=700,scrollbars=yes,resizable=yes');
+            newWindow.document.write(windowContent);
+            newWindow.document.close();
+        }
+
+        // Fonction pour générer des images aléatoires pour la galerie
+        function generateGallery() {
+            const gallery = document.getElementById('galleryContainer');
+            const activities = [
+                'Peinture colorée avec les doigts',
+                'Atelier de lecture en groupe',
+                'Jeux dans le jardin',
+                'Éveil musical et danse',
+                'Atelier de pâte à modeler',
+                'Temps calme et sieste',
+                'Sortie au parc',
+                'Fête d\'anniversaire',
+                'Projection de dessins animés éducatifs'
+            ];
+            
+            // Générer 9 images colorées
+            for (let i = 0; i < 9; i++) {
+                const randomColor = `hsl(${Math.random() * 360}, 80%, 75%)`;
+                const card = document.createElement('div');
+                card.className = 'rounded-lg overflow-hidden shadow-lg transition-transform duration-300 hover:scale-105';
+                
+                // Créer une image colorée
+                const canvas = document.createElement('canvas');
+                canvas.width = 300;
+                canvas.height = 200;
+                const ctx = canvas.getContext('2d');
+                
+                // Dessin de formes aléatoires pour simuler des activités d'enfants
+                ctx.fillStyle = randomColor;
+                ctx.fillRect(0, 0, 300, 200);
+                
+                // Dessiner quelques cercles pour simuler des enfants
+                for (let j = 0; j < 5; j++) {
+                    ctx.beginPath();
+                    ctx.fillStyle = `hsl(${Math.random() * 360}, 80%, 60%)`;
+                    const x = Math.random() * 300;
+                    const y = Math.random() * 200;
+                    const radius = 10 + Math.random() * 20;
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                const img = document.createElement('img');
+                img.src = canvas.toDataURL();
+                img.alt = activities[i % activities.length];
+                img.className = 'w-full h-48 object-cover';
+                
+                const body = document.createElement('div');
+                body.className = 'p-4 bg-white dark:bg-gray-800';
+                
+                const title = document.createElement('h3');
+                title.className = 'text-lg font-semibold mb-2 text-gray-800 dark:text-white';
+                title.textContent = activities[i % activities.length];
+                
+                body.appendChild(title);
+                card.appendChild(img);
+                card.appendChild(body);
+                gallery.appendChild(card);
+            }
+        }
+
+        // Fonction pour générer un calendrier d'événements
+        function generateCalendar() {
+            const calendarContainer = document.getElementById('calendarContainer');
+            const currentDate = new Date();
+            const events = [
+                { date: '2023-09-04', title: 'Rentrée scolaire', description: 'Accueil des élèves à 8h30' },
+                { date: '2023-10-21', title: 'Fête d\'automne', description: 'Activités autour des saisons et dégustation de fruits d\'automne' },
+                { date: '2023-12-15', title: 'Spectacle de Noël', description: 'Représentation par les enfants et visite du Père Noël' },
+                { date: '2024-02-10', title: 'Carnaval', description: 'Défilé costumé dans l\'école' },
+                { date: '2024-03-20', title: 'Journée Portes Ouvertes', description: 'Accueil des futurs élèves et leurs parents' },
+                { date: '2024-04-15', title: 'Chasse aux œufs', description: 'Activité de Pâques dans le jardin de l\'école' },
+                { date: '2024-06-25', title: 'Fête de fin d\'année', description: 'Spectacle et remise des diplômes' }
+            ];
+            
+            events.forEach(event => {
+                const eventDate = new Date(event.date);
+                
+                // Créer la carte d'événement
+                const eventCard = document.createElement('div');
+                eventCard.className = 'mb-4 p-4 border-l-4 border-accent bg-white dark:bg-gray-800 rounded shadow-md hover:shadow-lg transition-shadow';
+                
+                const header = document.createElement('div');
+                header.className = 'flex justify-between items-center';
+                
+                const title = document.createElement('h3');
+                title.className = 'text-lg font-semibold text-gray-800 dark:text-white';
+                title.textContent = event.title;
+                
+                const date = document.createElement('span');
+                date.className = 'text-sm font-medium text-gray-600 dark:text-gray-300';
+                date.textContent = eventDate.toLocaleDateString('fr-FR', { 
+                    day: 'numeric', 
+                    month: 'long', 
+                    year: 'numeric' 
+                });
+                
+                const description = document.createElement('p');
+                description.className = 'mt-2 text-gray-600 dark:text-gray-300';
+                description.textContent = event.description;
+                
+                header.appendChild(title);
+                header.appendChild(date);
+                
+                eventCard.appendChild(header);
+                eventCard.appendChild(description);
+                
+                calendarContainer.appendChild(eventCard);
+            });
+        }
+    </script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 min-h-screen font-sans">
+    <!-- En-tête avec navigation -->
+    <header class="bg-white dark:bg-gray-800 shadow-md">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <div class="text-primary text-4xl mr-3 animate-float">
+                        <i class="fas fa-school"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-bold text-primary"> CEBak SCHool</h1>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Complexe Educatif Bilingue Al Mahdi Keur Massar</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation desktop -->
+                <nav class="hidden md:flex space-x-1">
+                    <a href="#accueil" class="bg-accent text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Accueil</a>
+                    <a href="#bulletin" class="text-gray-700 dark:text-gray-300 hover:bg-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Bulletin</a>
+                    <a href="#professeur" class="text-gray-700 dark:text-gray-300 hover:bg-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Équipe</a>
+                    <a href="#activites" class="text-gray-700 dark:text-gray-300 hover:bg-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Activités</a>
+                    <a href="#calendrier" class="text-gray-700 dark:text-gray-300 hover:bg-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Calendrier</a>
+                    <a href="#contact" class="text-gray-700 dark:text-gray-300 hover:bg-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Contact</a>
+                </nav>
+                
+                <!-- Bouton menu mobile -->
+                <button id="mobileMenuButton" class="md:hidden text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 p-2 rounded-md">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- Menu mobile -->
+            <div id="mobileMenu" class="md:hidden hidden mt-3 pb-3">
+                <nav class="flex flex-col space-y-2">
+                    <a href="#accueil" class="bg-accent text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Accueil</a>
+                    <a href="#bulletin" class="text-gray-700 dark:text-gray-300 hover:bg-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Bulletin</a>
+                    <a href="#professeur" class="text-gray-700 dark:text-gray-300 hover:bg-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">professeur</a>
+                    <a href="#activites" class="text-gray-700 dark:text-gray-300 hover:bg-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Activités</a>
+                    <a href="#calendrier" class="text-gray-700 dark:text-gray-300 hover:bg-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Calendrier</a>
+                    <a href="#contact" class="text-gray-700 dark:text-gray-300 hover:bg-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container mx-auto px-4 py-8">
+        <!-- Section Accueil -->
+        <section id="accueil" class="mb-12">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+                <div class="md:flex">
+                    <div class="md:w-1/2 p-6 md:p-8">
+                        <h2 class="text-2xl md:text-3xl font-bold text-primary mb-4">Bienvenue à l'École CEBAK </h2>
+                        <p class="text-gray-600 dark:text-gray-300 mb-6">Nous accueillons les enfants de 3 à 6 ans dans un environnement bienveillant et stimulant. Notre établissement favorise l'épanouissement et l'apprentissage par le jeu, la créativité et la découverte.</p>
+                        <div class="flex space-x-4">
+                            <a href="#bulletin" class="bg-primary hover:bg-opacity-90 text-white px-4 py-2 rounded-md font-medium transition-colors">Voir les bulletins</a>
+                            <a href="#contact" class="bg-secondary hover:bg-opacity-90 text-white px-4 py-2 rounded-md font-medium transition-colors">Nous contacter</a>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 bg-accent p-8 flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="text-white text-8xl mb-4 animate-float">
+                                <i class="fas fa-child"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">Profil</h3>
+                            <p class="text-white mt-2">Pour l'année scolaire 2026-2027</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-700 p-4 md:p-6">
+                    <div class="flex flex-wrap justify-around text-center">
+                        <div class="px-4 py-2">
+                            <div class="text-primary text-2xl mb-2">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h4 class="font-semibold">Emploi du temps</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Lun-Ven: 8h00 - 16h30</p>
+                        </div>
+                        <div class="px-4 py-2">
+                            <div class="text-primary text-2xl mb-2">
+                                <i class="fas fa-utensils"></i>
+                           </div>
+                           <h4 class="font-semibold">Cantine</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Repas équilibrés</p>
+                        </div>
+                        <div class="px-4 py-2">
+                            <div class="text-primary text-2xl mb-2">
+                                <i class="fas fa-user-friends"></i>
+                            </div>
+                            <h4 class="font-semibold">Effectifs</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">26 élèves</p>
+                        </div>
+                        <div class="px-4 py-2">
+                            <div class="text-primary text-2xl mb-2">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                            <h4 class="font-semibold">Évaluation</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Éveil artistique</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+<!-- SECTION BULLETIN - TRÈS SIMPLE -->
+<section id="bulletin" class="mb-12 hidden">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-primary mb-6">Bulletins</h2>
+        
+        <!-- DEUX BOUTONS SIMPLES -->
+        <div class="flex flex-col md:flex-row gap-4">
+            
+            <!-- BOUTON 1 -->
+            <a href="1704929045 (1).webp" 
+               target="_blank"
+               class="bg-primary hover:bg-opacity-90 text-white p-4 rounded-lg text-center">
+                <div class="text-3xl mb-2">
+                    <i class="fas fa-file"></i>
+                </div>
+                <h3 class="font-bold">Bulletin 1</h3>
+                <p class="text-sm">Clique pour ouvrir</p>
+            </a>
+            
+            <!-- BOUTON 2 -->
+            <a href="bulletin1.jpg" 
+               target="_blank"
+               class="bg-accent hover:bg-opacity-90 text-white p-4 rounded-lg text-center">
+                <div class="text-3xl mb-2">
+                    <i class="fas fa-file"></i>
+                </div>
+                <h3 class="font-bold">Bulletin 2</h3>
+                <p class="text-sm">Clique pour ouvrir</p>
+            </a>
+            
+        </div>
+        
+        <!-- PETIT MESSAGE -->
+        <div class="mt-6 p-4 bg-gray-100 dark:bg-gray-700 rounded">
+            <p class="text-sm">
+                <strong>Important :</strong> Les bulletins seront disponibles en téléchargement dès leur publication par les enseignants. Vous recevrez également une notification par email..
+            </p>
+        </div>
+    </div>
+</section>
+       
+        
+        <!-- Section PROF - MODIFIÉE POUR AFFICHER LES COURS -->
+<section id="professeur" class="mb-12 hidden">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 md:p-8">
+        <h2 class="text-2xl md:text-3xl font-bold text-primary mb-6">Nos professeurs</h2>
+        
+        <p class="text-gray-600 dark:text-gray-300 mb-8">Découvrez nos enseignants qualifiés et les programmes pédagogiques pour chaque niveau. Cliquez sur une carte pour voir le profil détaillé du professeur.</p>
+        
+        <!-- Navigation par niveau -->
+        <div class="mb-8 flex flex-wrap gap-2">
+            <button class="filter-btn active bg-primary text-white px-4 py-2 rounded-md" data-level="all">Tous les niveaux</button>
+            <button class="filter-btn bg-accent hover:bg-opacity-90 text-white px-4 py-2 rounded-md" data-level="petite">Petite Section</button>
+            <button class="filter-btn bg-secondary hover:bg-opacity-90 text-white px-4 py-2 rounded-md" data-level="moyenne">Moyenne Section</button>
+            <button class="filter-btn bg-success hover:bg-opacity-90 text-white px-4 py-2 rounded-md" data-level="grande">Grande Section</button>
+        </div>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Professeur 1 - Petite Section -->
+            <div class="course-card bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow" data-level="petite">
+                <div class="h-40 bg-accent flex items-center justify-center relative">
+                    <span class="text-white text-6xl">
+                        <i class="fas fa-user-circle"></i>
+                    </span>
+                    <div class="absolute bottom-2 right-2 bg-white text-accent text-xs font-bold px-2 py-1 rounded">
+                        professeur Anglais
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold">MR.Diagne</h3>
+                    <p class="text-primary font-medium mb-2">Enseignante de la classe:4e 3e</p>
+                    
+                    <!-- Programme -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Programme 2026-2027</h4>
+                        <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-accent"></i>
+                                Développement du langage
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-accent"></i>
+                                Socialisation et autonomie
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-accent"></i>
+                                Motricité fine et globale
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Horaires -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Horaires des cours</h4>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Lun-Ven: 8h30 - 11h30 / 13h30 - 16h</p>
+                    </div>
+                    
+                    <!-- Bouton Profil -->
+                    <button class="profile-btn w-full bg-accent hover:bg-opacity-90 text-white py-2 rounded-md text-sm font-medium transition-colors flex items-center justify-center" data-teacher="0">
+                        <i class="fas fa-user-circle mr-2"></i>
+                        Voir le profil complet
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Professeur 2 - Moyenne Section -->
+            <div class="course-card bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow" data-level="moyenne">
+                <div class="h-40 bg-secondary flex items-center justify-center relative">
+                    <span class="text-white text-6xl">
+                        <i class="fas fa-user-circle"></i>
+                    </span>
+                    <div class="absolute bottom-2 right-2 bg-white text-secondary text-xs font-bold px-2 py-1 rounded">
+                        MS
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold">Thomas Bernard</h3>
+                    <p class="text-primary font-medium mb-2">Enseignant Moyenne Section</p>
+                    
+                    <!-- Programme -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Programme 2026-2027</h4>
+                        <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-secondary"></i>
+                                Pré-lecture et pré-écriture
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-secondary"></i>
+                                Découverte des nombres
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-secondary"></i>
+                                Éveil scientifique
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Horaires -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Horaires des cours</h4>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Lun-Ven: 8h30 - 12h / 14h - 16h30</p>
+                    </div>
+                    
+                    <!-- Bouton Profil -->
+                    <button class="profile-btn w-full bg-secondary hover:bg-opacity-90 text-white py-2 rounded-md text-sm font-medium transition-colors flex items-center justify-center" data-teacher="2">
+                        <i class="fas fa-user-circle mr-2"></i>
+                        Voir le profil complet
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Professeur 3 - Grande Section -->
+            <div class="course-card bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow" data-level="grande">
+                <div class="h-40 bg-success flex items-center justify-center relative">
+                    <span class="text-white text-6xl">
+                        <i class="fas fa-user-circle"></i>
+                    </span>
+                    <div class="absolute bottom-2 right-2 bg-white text-success text-xs font-bold px-2 py-1 rounded">
+                        GS
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold">Camille Petit</h3>
+                    <p class="text-primary font-medium mb-2">Enseignante Grande Section</p>
+                    
+                    <!-- Programme -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Programme 2026-2027</h4>
+                        <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-success"></i>
+                                Lecture et écriture
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-success"></i>
+                                Mathématiques fondamentales
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-success"></i>
+                                Préparation au CP
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Horaires -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Horaires des cours</h4>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Lun-Ven: 8h - 12h / 13h30 - 16h30</p>
+                    </div>
+                    
+                    <!-- Bouton Profil -->
+                    <button class="profile-btn w-full bg-success hover:bg-opacity-90 text-white py-2 rounded-md text-sm font-medium transition-colors flex items-center justify-center" data-teacher="3">
+                        <i class="fas fa-user-circle mr-2"></i>
+                        Voir le profil complet
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Professeur 4 - Directrice -->
+            <div class="course-card bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow" data-level="all">
+                <div class="h-40 bg-primary flex items-center justify-center relative">
+                    <span class="text-white text-6xl">
+                        <i class="fas fa-user-circle"></i>
+                    </span>
+                    <div class="absolute bottom-2 right-2 bg-white text-primary text-xs font-bold px-2 py-1 rounded">
+                        DIRECTRICE
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold">Marie Dupont</h3>
+                    <p class="text-primary font-medium mb-2">Directrice</p>
+                    
+                    <!-- Programme -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Responsabilités</h4>
+                        <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-primary"></i>
+                                Coordination pédagogique
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-primary"></i>
+                                Gestion administrative
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-primary"></i>
+                                Relations parents
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Horaires -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Disponibilités</h4>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Lun-Ven: 8h - 17h (sur RDV)</p>
+                    </div>
+                    
+                    <!-- Bouton Profil -->
+                    <button class="profile-btn w-full bg-primary hover:bg-opacity-90 text-white py-2 rounded-md text-sm font-medium transition-colors flex items-center justify-center" data-teacher="0">
+                        <i class="fas fa-user-circle mr-2"></i>
+                        Voir le profil complet
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Professeur 5 - ATSEM -->
+            <div class="course-card bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow" data-level="all">
+                <div class="h-40 bg-warning flex items-center justify-center relative">
+                    <span class="text-white text-6xl">
+                        <i class="fas fa-user-circle"></i>
+                    </span>
+                    <div class="absolute bottom-2 right-2 bg-white text-warning text-xs font-bold px-2 py-1 rounded">
+                        ATSEM
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold">Laura Blanc</h3>
+                    <p class="text-primary font-medium mb-2">ATSEM</p>
+                    
+                    <!-- Programme -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Missions</h4>
+                        <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-warning"></i>
+                                Assistance aux enseignants
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-warning"></i>
+                                Soins et hygiène
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-warning"></i>
+                                Animation d'activités
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Horaires -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Horaires</h4>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Lun-Ven: 8h - 16h30</p>
+                    </div>
+                    
+                    <!-- Bouton Profil -->
+                    <button class="profile-btn w-full bg-warning hover:bg-opacity-90 text-white py-2 rounded-md text-sm font-medium transition-colors flex items-center justify-center" data-teacher="4">
+                        <i class="fas fa-user-circle mr-2"></i>
+                        Voir le profil complet
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Professeur 6 - Intervenant Musique -->
+            <div class="course-card bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow" data-level="all">
+                <div class="h-40 bg-info flex items-center justify-center relative">
+                    <span class="text-white text-6xl">
+                        <i class="fas fa-user-circle"></i>
+                    </span>
+                    <div class="absolute bottom-2 right-2 bg-white text-info text-xs font-bold px-2 py-1 rounded">
+                        MUSIQUE
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold">Nicolas Roux</h3>
+                    <p class="text-primary font-medium mb-2">Intervenant Musique</p>
+                    
+                    <!-- Programme -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Programme d'éveil musical</h4>
+                        <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-info"></i>
+                                Découverte des sons
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-info"></i>
+                                Rythmes et percussions
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-circle text-xs mr-2 text-info"></i>
+                                Chants et comptines
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Horaires -->
+                    <div class="mb-3">
+                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Ateliers hebdomadaires</h4>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">PS: Lundi 10h / MS: Mardi 10h / GS: Jeudi 10h</p>
+                    </div>
+                    
+                    <!-- Bouton Profil -->
+                    <button class="profile-btn w-full bg-info hover:bg-opacity-90 text-white py-2 rounded-md text-sm font-medium transition-colors flex items-center justify-center" data-teacher="5">
+                        <i class="fas fa-user-circle mr-2"></i>
+                        Voir le profil complet
+                    </button>
+                </div>
+            </div>
+        </div>
+   
+        <!-- Légende des niveaux -->
+        <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <h4 class="text-lg font-semibold text-primary mb-3">Légende des niveaux</h4>
+            <div class="flex flex-wrap gap-4">
+                <div class="flex items-center">
+                    <div class="w-4 h-4 bg-accent rounded mr-2"></div>
+                    <span class="text-sm">PS = Petite Section (3-4 ans)</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-4 h-4 bg-secondary rounded mr-2"></div>
+                    <span class="text-sm">MS = Moyenne Section (4-5 ans)</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-4 h-4 bg-success rounded mr-2"></div>
+                    <span class="text-sm">GS = Grande Section (5-6 ans)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Ajouter ce script à la fin du document pour gérer les fonctionnalités de la section équipe
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gestion des filtres par niveau
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const courseCards = document.querySelectorAll('.course-card');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Retirer la classe active de tous les boutons
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('active', 'bg-primary');
+                    btn.classList.add('hover:bg-opacity-90');
+                    // Restaurer les couleurs originales
+                    if (btn.dataset.level === 'petite') {
+                        btn.classList.add('bg-accent');
+                    } else if (btn.dataset.level === 'moyenne') {
+                        btn.classList.add('bg-secondary');
+                    } else if (btn.dataset.level === 'grande') {
+                        btn.classList.add('bg-success');
+                    }
+                });
+                
+                // Ajouter la classe active au bouton cliqué
+                this.classList.add('active', 'bg-primary');
+                this.classList.remove('hover:bg-opacity-90');
+                
+                const selectedLevel = this.dataset.level;
+                
+                // Filtrer les cartes
+                courseCards.forEach(card => {
+                    if (selectedLevel === 'all' || card.dataset.level === selectedLevel) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // Gestion des clics sur les boutons de profil
+        const profileButtons = document.querySelectorAll('.profile-btn');
+        profileButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const teacherIndex = parseInt(this.dataset.teacher);
+                openTeamMemberWindow(teacherIndex);
+            });
+        });
+        
+        // Gestion des clics sur les cartes (ouvrir le profil)
+        courseCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Ne pas ouvrir le profil si on clique sur le bouton (pour éviter le double déclenchement)
+                if (!e.target.closest('.profile-btn')) {
+                    const teacherIndex = parseInt(this.querySelector('.profile-btn').dataset.teacher);
+                    openTeamMemberWindow(teacherIndex);
+                }
+            });
+        });
+    });
+</script>
+        
+        <!-- Section Activités -->
+        <section id="activites" class="mb-12 hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-primary mb-6">Nos Activités</h2>
+                
+                <p class="text-gray-600 dark:text-gray-300 mb-8">À l'École Les Petits Explorateurs, nous proposons une variété d'activités adaptées à chaque tranche d'âge pour stimuler la créativité, la curiosité et le développement global de l'enfant.</p>
+                
+                <div id="galleryContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Les images seront générées par JavaScript -->
+                </div>
+                
+                <div class="mt-10 space-y-6">
+                    <h3 class="text-xl font-semibold text-primary">Nos ateliers hebdomadaires</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg flex">
+                            <div class="text-accent text-2xl mr-4">
+                                <i class="fas fa-music"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Éveil musical</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Découverte des instruments, chants et comptines.</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg flex">
+                            <div class="text-accent text-2xl mr-4">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Arts plastiques</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Exploration de différentes techniques artistiques.</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg flex">
+                            <div class="text-accent text-2xl mr-4">
+                                <i class="fas fa-running"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Psychomotricité</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Développement de la motricité globale et fine.</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg flex">
+                            <div class="text-accent text-2xl mr-4">
+                                <i class="fas fa-book-reader"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Heure du conte</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Découverte de la littérature jeunesse.</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg flex">
+                            <div class="text-accent text-2xl mr-4">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Jardin pédagogique</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Découverte de la nature et des plantes.</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg flex">
+                            <div class="text-accent text-2xl mr-4">
+                                <i class="fas fa-globe-europe"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Éveil aux langues</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Initiation à l'anglais par le jeu.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section Calendrier -->
+        <section id="calendrier" class="mb-12 hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-primary mb-6">Calendrier des événements</h2>
+                
+                <p class="text-gray-600 dark:text-gray-300 mb-8">Retrouvez ci-dessous les dates importantes et les événements à venir pour l'année scolaire.</p>
+                
+                <div id="calendarContainer" class="space-y-4">
+                    <!-- Les événements seront générés par JavaScript -->
+                </div>
+                
+                <div class="mt-8 bg-primary bg-opacity-10 p-6 rounded-lg">
+                    <h3 class="text-lg font-semibold text-primary mb-3">Vacances scolaires 2023-2024</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="font-medium">Vacances de la Toussaint</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Du 21 octobre au 6 novembre 2023</p>
+                        </div>
+                        <div>
+                            <p class="font-medium">Vacances de Noël</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Du 23 décembre 2023 au 8 janvier 2024</p>
+                        </div>
+                        <div>
+                            <p class="font-medium">Vacances d'hiver</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Du 10 février au 26 février 2024</p>
+                        </div>
+                        <div>
+                            <p class="font-medium">Vacances de printemps</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Du 6 avril au 22 avril 2024</p>
+                        </div>
+                        <div>
+                            <p class="font-medium">Pont de l'Ascension</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Du 9 mai au 13 mai 2024</p>
+                        </div>
+                        <div>
+                            <p class="font-medium">Vacances d'été</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">À partir du 6 juillet 2024</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section Contact -->
+        <section id="contact" class="mb-12 hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-primary mb-6">Contactez-nous</h2>
+                
+                <div class="md:flex gap-8">
+                    <div class="md:w-1/2 mb-8 md:mb-0">
+                        <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-lg mb-6">
+                            <h3 class="text-xl font-semibold mb-4 flex items-center">
+                                <span class="text-primary mr-2"><i class="fas fa-info-circle"></i></span>
+                                Informations
+                            </h3>
+                            <div class="space-y-3">
+                                <p class="flex items-start">
+                                    <span class="text-primary mr-3 mt-1"><i class="fas fa-map-marker-alt"></i></span>
+                                    <span class="text-gray-600 dark:text-gray-300">Keur massar,Jaxaay u15</span>
+                                </p>
+                                <p class="flex items-start">
+                                    <span class="text-primary mr-3 mt-1"><i class="fas fa-phone"></i></span>
+                                    <span class="text-gray-600 dark:text-gray-300">01 23 45 67 89</span>
+                                </p>
+                                <p class="flex items-start">
+                                    <span class="text-primary mr-3 mt-1"><i class="fas fa-envelope"></i></span>
+                                    <span class="text-gray-600 dark:text-gray-300">contact@petitsexplorateurs.fr</span>
+                                </p>
+                                <p class="flex items-start">
+                                    <span class="text-primary mr-3 mt-1"><i class="fas fa-clock"></i></span>
+                                    <span class="text-gray-600 dark:text-gray-300">
+                                        Lundi au vendredi : 8h00 - 18h30<br>
+                                        Secrétariat : 8h30 - 12h00 et 13h30 - 16h30
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold mb-4 flex items-center">
+                                <span class="text-primary mr-2"><i class="fas fa-question-circle"></i></span>
+                                Questions fréquentes
+                            </h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <h4 class="font-medium text-primary">Comment inscrire mon enfant ?</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">Les inscriptions se font en mairie. N'hésitez pas à nous contacter pour une visite de l'école.</p>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-primary">Y a-t-il une garderie ?</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">Oui, nous proposons un accueil périscolaire de 7h30 à 8h30 et de 16h30 à 18h30.</p>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-primary">Quelle est la taille des classes ?</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">Nos classes comptent en moyenne 24 élèves, avec un enseignant et une ATSEM en petite et moyenne section.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:w-1/2">
+                        <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold mb-4 flex items-center">
+                                <span class="text-primary mr-2"><i class="fas fa-paper-plane"></i></span>
+                                Formulaire de contact
+                            </h3>
+                            <form id="contactForm" class="space-y-4">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nom complet</label>
+                                    <input type="text" id="name" name="name" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-800 dark:text-white text-base">
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+                                    <input type="email" id="email" name="email" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-800 dark:text-white text-base">
+                                </div>
+                                <div>
+                                    <label for="subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Sujet</label>
+                                    <select id="subject" name="subject" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-800 dark:text-white text-base">
+                                        <option value="inscription">Inscription</option>
+                                        <option value="visite">Demande de visite</option>
+                                        <option value="information">Demande d'informations</option>
+                                        <option value="autre">Autre</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Message</label>
+                                    <textarea id="message" name="message" rows="4" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-primary focus:border-primary dark:bg-gray-800 dark:text-white text-base"></textarea>
+                                </div>
+                                <div>
+                                    <button type="submit" class="bg-primary hover:bg-opacity-90 text-white px-6 py-2 rounded-md font-medium transition-colors">
+                                        Envoyer
+                                    </button>
+                                </div>
+                                <div id="formStatus" class="hidden"></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Pied de page -->
+    <footer class="bg-gray-800 text-white py-6 mt-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h3 class="text-xl font-bold text-accent">CEBAK SCHool</h3>
+                    <p class="text-gray-400">École Bilingue</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-accent transition-colors">
+                        <i class="fab fa-facebook text-2xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-accent transition-colors">
+                        <i class="fab fa-instagram text-2xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-accent transition-colors">
+                        <i class="fas fa-envelope text-2xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-6 pt-4 text-center text-gray-400 text-sm">
+                <p>&copy; 2026 cebak_school. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

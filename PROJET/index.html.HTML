@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - CEBak School</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* RESET ET STYLES DE BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        /* SECTION CONTACT */
+        .contact-section {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #FA9805; /* Orange primaire */
+            margin-bottom: 30px;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        /* LAYOUT RESPONSIVE */
+        .contact-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+        
+        .contact-column {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        /* BOITES D'INFORMATION */
+        .info-box {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #FA9805;
+            transition: transform 0.3s ease;
+        }
+        
+        .info-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            color: #333;
+        }
+        
+        .info-icon {
+            margin-right: 12px;
+            color: #FA9805;
+            font-size: 24px;
+        }
+        
+        /* ITEMS D'INFORMATION */
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .info-item-icon {
+            color: #FA9805;
+            margin-right: 15px;
+            margin-top: 3px;
+            min-width: 20px;
+            font-size: 18px;
+        }
+        
+        .info-text {
+            color: #555;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        /* FORMULAIRE */
+        .contact-form {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 5px solid #54C8E8; /* Couleur accent */
+            height: 100%;
+        }
+        
+        .form-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #444;
+        }
+        
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+            color: #333;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #FA9805;
+            box-shadow: 0 0 0 3px rgba(250, 152, 5, 0.2);
+        }
+        
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .form-button {
+            background-color: #FA9805;
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 17px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .form-button:hover {
+            background-color: #e08804;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(250, 152, 5, 0.3);
+        }
+        
+        /* FAQ */
+        .faq-list {
+            margin-top: 10px;
+        }
+        
+        .faq-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .faq-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .faq-question {
+            font-weight: 600;
+            color: #FA9805;
+            margin-bottom: 8px;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .faq-answer {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.5;
+            padding-left: 24px;
+        }
+        
+        /* BADGE TELEPHONE */
+        .phone-badge {
+            display: inline-block;
+            background-color: #54C8E8;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .contact-section {
+                padding: 25px;
+            }
+            
+            .section-title {
+                font-size: 28px;
+            }
+            
+            .contact-container {
+                gap: 25px;
+            }
+            
+            .contact-column {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .contact-section {
+                padding: 20px;
+            }
+            
+            .section-title {
+                font-size: 24px;
+            }
+            
+            .info-box,
+            .contact-form {
+                padding: 20px;
+            }
+        }
+        
+        /* ANIMATION SUCCES FORMULAIRE */
+        .success-message {
+            background-color: #5CB85C;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <section id="contact" class="contact-section">
+        <h2 class="section-title">
+            <i class="fas fa-envelope"></i> Contactez-nous
+        </h2>
+        
+        <div class="contact-container">
+            <div class="contact-column">
+                <div class="info-box">
+                    <h3 class="info-title">
+                        <i class="fas fa-info-circle info-icon"></i>
+                        Informations de contact
+                    </h3>
+                    <div class="info-content">
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt info-item-icon"></i>
+                            <div>
+                                <div class="info-text"><strong>Adresse :</strong></div>
+                                <div class="info-text">Keur Massar, Jaxaay U15</div>
+                                <div class="info-text">Dakar, Sénégal</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone info-item-icon"></i>
+                            <div>
+                                <div class="info-text"><strong>Téléphone :</strong></div>
+                                <div class="info-text">01 23 45 67 89</div>
+                                <div class="phone-badge">Appel direct</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope info-item-icon"></i>
+                            <div>
+                                <div class="info-text"><strong>Email :</strong></div>
+                                <div class="info-text">contact@cebakschool.sn</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock info-item-icon"></i>
+                            <div>
+                                <div class="info-text"><strong>Horaires :</strong></div>
+                                <div class="info-text">Lundi au vendredi : 8h00 - 18h30</div>
+                                <div class="info-text">Secrétariat : 8h30 - 12h00 et 13h30 - 16h30</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h3 class="info-title">
+                        <i class="fas fa-question-circle info-icon"></i>
+                        Questions fréquentes
+                    </h3>
+                    <div class="faq-list">
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <i class="fas fa-user-plus"></i> Comment inscrire mon enfant ?
+                            </div>
+                            <p class="faq-answer">Les inscriptions se font directement à l'école. N'hésitez pas à nous contacter pour prendre rendez-vous pour une visite.</p>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <i class="fas fa-baby-carriage"></i> Y a-t-il une garderie ?
+                            </div>
+                            <p class="faq-answer">Oui, nous proposons un accueil périscolaire de 7h30 à 8h30 le matin et de 16h30 à 18h30 le soir.</p>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <i class="fas fa-users"></i> Quelle est la taille des classes ?
+                            </div>
+                            <p class="faq-answer">Nos classes comptent en moyenne 24 élèves, avec un enseignant et une assistante maternelle.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="contact-column">
+                <div class="contact-form">
+                    <h3 class="form-title">
+                        <i class="fas fa-paper-plane info-icon"></i>
+                        Envoyez-nous un message
+                    </h3>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="name" class="form-label">Votre nom complet *</label>
+                            <input type="text" id="name" name="name" required class="form-input" placeholder="Ex: Marie Dup">
+                        </div>
+                        <div class="form-group">
+                            <label for="email" class="form-label">Votre adresse email *</label>
+                            <input type="email" id="email" name="email" required class="form-input" placeholder="exemple@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="subject" class="form-label">Sujet de votre message</label>
+                            <select id="subject" name="subject" class="form-select">
+                                <option value="inscription">Inscription</option>
+                                <option value="visite">Demande de visite</option>
+                                <option value="information">Demande d'informations</option>
+                                <option value="autre">Autre sujet</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message" class="form-label">Votre message *</label>
+                            <textarea id="message" name="message" rows="5" required class="form-textarea" placeholder="Décrivez votre demande ici..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="form-button">
+                                <i class="fas fa-paper-plane"></i> Envoyer le message
+                            </button>
+                        </div>
+                    </form>
+                    <div id="successMessage" class="success-message">
+                        Merci ! Votre message a été envoyé avec succès.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <script>
+        // Script pour le formulaire
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Récupérer les valeurs
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+            
+            // Valider les champs requis
+            if (!name || !email || !message) {
+                alert('Veuillez remplir tous les champs obligatoires (*)');
+                return;
+            }
+            
+            // Afficher le message de succès
+            const successMessage = document.getElementById('successMessage');
+            successMessage.style.display = 'block';
+            successMessage.textContent = `Merci ${name} ! Votre message a été envoyé avec succès. Nous vous répondrons bientôt à ${email}.`;
+            
+            // Réinitialiser le formulaire
+            this.reset();
+            
+            // Masquer le message après 10 secondes
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 10000);
+            
+            // Simuler l'envoi (dans un cas réel, utiliser fetch() ou XMLHttpRequest)
+            console.log('Message envoyé:', { name, email, subject, message });
+        });
+        
+        // Animation pour les champs focus
+        const inputs = document.querySelectorAll('.form-input, .form-select, .form-textarea');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.classList.remove('focused');
+            });
+        });
+    </script>
+</body>
+</html>
